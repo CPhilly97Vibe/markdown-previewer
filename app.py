@@ -47,18 +47,24 @@ HTML = """<!DOCTYPE html>
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path != "/":
+            self.send_error(404)
+            return
         self.send_response(200)
-        self.send_header("Content-Type", "text/html")
+        self.send_header("Content-Type", "text/html; charset=utf-8")
         self.end_headers()
         self.wfile.write(HTML.encode())
 
     def do_POST(self):
+        if self.path != "/render":
+            self.send_error(404)
+            return
         length = int(self.headers.get("Content-Length", 0))
         data = self.rfile.read(length).decode()
         text = urllib.parse.parse_qs(data).get("text", [""])[0]
         rendered = render_markdown(text)
         self.send_response(200)
-        self.send_header("Content-Type", "text/html")
+        self.send_header("Content-Type", "text/html; charset=utf-8")
         self.end_headers()
         self.wfile.write(rendered.encode())
 
